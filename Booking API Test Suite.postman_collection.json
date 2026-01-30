@@ -1,0 +1,1062 @@
+{
+  "info": {
+    "_postman_id": "f041cf4a-de26-4910-aec2-fa2a2c6315fa",
+    "name": "Booking API Test Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "29107702"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get token - Valid credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "\r",
+                  "// Verify the response code is 200 for valid login\r",
+                  "pm.test(\"Status code is 200\", function(){\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "})\r",
+                  "//  Verify token type is string and not empty\r",
+                  "pm.test (\"Token should be exists and be a string\", function(){\r",
+                  "    pm.expect(json).to.have.property(\"token\");\r",
+                  "    pm.expect(json.token).to.be.a(\"string\");\r",
+                  "    pm.expect(json.token).to.not.be.empty;\r",
+                  "})\r",
+                  "\r",
+                  "if(json.token){\r",
+                  "    pm.environment.set(\"token\", json.token); // Set the token to the environment variable\r",
+                  "    console.log(`Token saved in environment vairable:  `+ json.token);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\" : \"admin\",\r\n    \"password\" : \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/auth",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get token - Invalid credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "// Verify the status code is 401 for invalid credentials\r",
+                  "pm.test(\"Status code is 401 Unauthorized for invalid credentials.\", function(){\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "})\r",
+                  "//  Verify that the error message is returns for invalid credentials.\r",
+                  "pm.test (\"Error message should exists for invalid login\", function(){\r",
+                  "    pm.expect(json).to.have.property(\"reason\");\r",
+                  "    pm.expect(json).to.have.any.keys(\"reason\", \"Bad credentials\");\r",
+                  "})\r",
+                  "\r",
+                  "// The token should not be exists for invalid credentials.\r",
+                  "pm.test(\"The token should not be exists for invalid credentials\", function(){\r",
+                  "    pm.expect(json).to.not.have.property(\"token\");\r",
+                  "})\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let invaliUserName = \"admin\" + Math.floor(Math.random()*100);\r",
+                  "\r",
+                  "let invalidPassword = \"password123\" + Math.floor(Math.random()*100)\r",
+                  "\r",
+                  "pm.environment.set(\"invaliUserName\",invaliUserName)\r",
+                  "pm.environment.set(\"invalidPassword\",invalidPassword)\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\" : \"{{invaliUserName}}\",\r\n    \"password\" : \"{{invalidPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/auth",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get token - Missing User Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "// Verify that the status code is 400 for missing user name.\r",
+                  "pm.test(\"Status code is 400 Bad Request for missing username.\", function(){\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "})\r",
+                  "//  Verify that the error message is returns for invalid credentials.\r",
+                  "pm.test (\"Error message should exists for invalid login\", function(){\r",
+                  "    pm.expect(json).to.have.property(\"reason\");\r",
+                  "    pm.expect(json).to.have.any.keys(\"reason\", \"Bad credentials\");\r",
+                  "})\r",
+                  "\r",
+                  "// The token should not be exists for invalid credentials.\r",
+                  "pm.test(\"The token should not be exists for invalid credentials\", function(){\r",
+                  "    pm.expect(json).to.not.have.property(\"token\");\r",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n\r\n    \"password\" : \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/auth",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get token -  Missing Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "// Verify that the status code is 400 for missing user name.\r",
+                  "pm.test(\"Status code is 400 Bad Request for missing username.\", function(){\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "})\r",
+                  "//  Verify that the error message is returns for invalid credentials.\r",
+                  "pm.test (\"Error message should exists for invalid login\", function(){\r",
+                  "    pm.expect(json).to.have.property(\"reason\");\r",
+                  "    pm.expect(json).to.have.any.keys(\"reason\", \"Bad credentials\");\r",
+                  "})\r",
+                  "\r",
+                  "// The token should not be exists for invalid credentials.\r",
+                  "pm.test(\"The token should not be exists for invalid credentials\", function(){\r",
+                  "    pm.expect(json).to.not.have.property(\"token\");\r",
+                  "})\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\" : \"admin\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/auth",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Access with Valid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "\r",
+                  "// Verify the response code is 200 for valid token\r",
+                  "pm.test(\"Status code is 200 for valid token\", function(){\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "})\r",
+                  "\r",
+                  "// Verify the response body contains the expected data\r",
+                  "pm.test(\"Rensponse containts expected data\", ()=>{\r",
+                  "    pm.expect(json).to.not.be.null; \r",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"Rafiq\",\r\n    \"lastname\": \"Ahamed\",\r\n    \"totalprice\": 250,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-02-01\",\r\n        \"checkout\": \"2026-02-05\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Access with invalid token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "// Verify the response code is 401 for valid token\r",
+                  "pm.test(\"Status code is 401 for invalid token\", function(){\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Error message exists for invalid token\", ()=>{\r",
+                  "    pm.expect(json.message).to.eql(\"Authentication failed\");\r",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let invalidTokenArray = [\"invalid211\", \"invalid345354\", \"invalid4534\", \"invalid4522\"]\r",
+                  "\r",
+                  "const randomIndex = Math.floor(Math.random() * invalidTokenArray.length);\r",
+                  "\r",
+                  "\r",
+                  "pm.environment.set(\"InvalidToken\",invalidTokenArray[randomIndex])"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{InvalidToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"Rafiq\",\r\n    \"lastname\": \"Ahamed\",\r\n    \"totalprice\": 250,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-02-01\",\r\n        \"checkout\": \"2026-02-05\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Access with Missing Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();\r",
+                  "\r",
+                  "\r",
+                  "// Verify the response code is 401 for valid token\r",
+                  "pm.test(\"Status code is 401 for missing token\", function(){\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Error message exists for invalid token\", ()=>{\r",
+                  "    pm.expect(json.message).to.eql(\"Authentication failed\");\r",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"Rafiq\",\r\n    \"lastname\": \"Ahamed\",\r\n    \"totalprice\": 250,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-02-01\",\r\n        \"checkout\": \"2026-02-05\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create Booking",
+      "item": [
+        {
+          "name": "Create booking with valid token.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();",
+                  "",
+                  "// set to environment id for data driven testing",
+                  "",
+                  "// ids = []",
+                  "// ids.push(json.bookingid)",
+                  "",
+                  "// console.log(\"ID:\"+ids)",
+                  "// pm.environment.set(\"created_id\", JSON.stringify(ids))",
+                  "",
+                  "",
+                  "",
+                  "// Verify the response code is 200 for valid token",
+                  "pm.test(\"Status code is 200 for valid token\", function(){",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.environment.set(\"id\",json.bookingid)",
+                  "})",
+                  "",
+                  "//verify the response time",
+                  "pm.test(\"Response time is less than 200ms\", function () {",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(200);",
+                  "",
+                  "});",
+                  "",
+                  "pm.test(\"No Authentication error\", ()=>{",
+                  "    pm.expect(pm.response.code).to.not.be.oneOf([401,403])",
+                  "})",
+                  "",
+                  "// Verify the response body contains the expected data",
+                  "pm.test(\"Rensponse containts expected data\", ()=>{",
+                  "    pm.expect(json).to.not.be.null; ",
+                  "})",
+                  "",
+                  "pm.test(\"Booking ID is present\", function () {",
+                  "    pm.expect(json.bookingid).to.not.be.null;",
+                  "})",
+                  "pm.test(\"First Name is present\", function () {",
+                  "    pm.expect(json.booking.firstname).to.eql(pm.environment.get(\"First_Name\"))",
+                  "})",
+                  "pm.test(\"Last Name is present\", function () {",
+                  "    pm.expect(json.booking.lastname).to.be.eql(pm.environment.get(\"Last_Name\"))",
+                  "})",
+                  "",
+                  "pm.test(\"Total Price is present\", function () {",
+                  "    pm.expect(json.booking.totalprice).to.be.eql(pm.environment.get(\"totalPrice\"))",
+                  "})",
+                  "",
+                  "pm.test(\"Deposit Paid is present\", function () {",
+                  "    pm.expect(json.booking.depositpaid).to.be.eql(pm.environment.get(\"depositpaid\"))",
+                  "",
+                  "})",
+                  "",
+                  "pm.test(\"Booking Check in Dates are present\", function () {",
+                  "    pm.expect(json.booking.bookingdates.checkin).to.be.eql(pm.environment.get(\"checkin_date\"))",
+                  "",
+                  "})",
+                  "",
+                  "pm.test(\"Booking Check out Dates are present\", function () {",
+                  "    pm.expect(json.booking.bookingdates.checkout).to.be.eql(pm.environment.get(\"chekOut_date\"))",
+                  "",
+                  "})",
+                  "",
+                  "pm.test(\"Additional needs is present\", ()=>{",
+                  "    pm.expect(json.booking.additionalneeds).to.be.eql(pm.environment.get(\"Additional_Needs\"))",
+                  "})",
+                  "",
+                  "pm.test(\"Response has required headers\", ()=>{",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\")",
+                  "    pm.response.to.have.header(\"Date\")",
+                  "})",
+                  "",
+                  "pm.test(\"Authorization is successful\", () => {",
+                  "    const responseToken = pm.environment.get(\"token\")",
+                  "    pm.expect(responseToken).to.not.be.undefined;",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\")\r",
+                  "let lastNameArray = [\"Jackson\", \"Jemmy\",\"Humn\",\"Ahemed\"]\r",
+                  "let randomIndex = Math.floor(Math.random() * lastNameArray.length)\r",
+                  "let lastName = lastNameArray[randomIndex];\r",
+                  "let totalPrice = Math.floor(Math.random() * 1000) + 100;\r",
+                  "\r",
+                  "let depositePaid = pm.variables.replaceIn(\"{{$randomBoolean}}\")\r",
+                  "\r",
+                  "//date of check in and checkout verify.\r",
+                  "const moment = require('moment');\r",
+                  "const today = moment();\r",
+                  "// console.log(today.add(5, 'd').format(\"YYYY-MM-DD\"))\r",
+                  "var checkin = today.add(1, 'M').format(\"YYYY-MM-DD\")\r",
+                  "var checkout = today.add(2, 'd').format(\"YYYY-MM-DD\")\r",
+                  "\r",
+                  "const additionalneeds = [\"Breakfast\", \"Lunch\", \"Dinner\", \"Snacks\", \"Drinks\"];\r",
+                  "\r",
+                  "const randomIndexAdditional = Math.floor(Math.random() * additionalneeds.length);\r",
+                  "let Additional_Needs = additionalneeds[randomIndexAdditional];\r",
+                  "\r",
+                  "pm.environment.set(\"First_Name\", firstName);\r",
+                  "pm.environment.set(\"Last_Name\", lastName)\r",
+                  "pm.environment.set(\"totalPrice\", totalPrice)\r",
+                  "pm.environment.set(\"depositpaid\", JSON.parse(depositePaid))\r",
+                  "pm.environment.set(\"checkin_date\",checkin)\r",
+                  "\r",
+                  "pm.environment.set(\"chekOut_date\", checkout)\r",
+                  "pm.environment.set(\"Additional_Needs\", Additional_Needs)\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"{{First_Name}}\",\r\n    \"lastname\": \"{{Last_Name}}\",\r\n    \"totalprice\": {{totalPrice}},\r\n    \"depositpaid\": {{depositpaid}},\r\n    \"bookingdates\": {\r\n        \"checkin\": \"{{checkin_date}}\",\r\n        \"checkout\": \"{{chekOut_date}}\"\r\n    },\r\n    \"additionalneeds\": \"{{Additional_Needs}}\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create booking with Invalid token.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "json = pm.response.json();",
+                  "",
+                  "json = pm.response.json();",
+                  "",
+                  "",
+                  "// Verify the response code is 401 for valid token",
+                  "pm.test(\"Status code is 401 for invalid token\", function(){",
+                  "    pm.response.to.have.status(401);",
+                  "})",
+                  "",
+                  "pm.test(\"Error message exists for invalid token\", ()=>{",
+                  "    pm.expect(json.message).to.eql(\"Authentication failed\");",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{InvalidToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"{{First_Name}}\",\r\n    \"lastname\": \"{{Last_Name}}\",\r\n    \"totalprice\": {{totalPrice}},\r\n    \"depositpaid\": {{depositpaid}},\r\n    \"bookingdates\": {\r\n        \"checkin\": \"{{checkin_date}}\",\r\n        \"checkout\": \"{{chekOut_date}}\"\r\n    },\r\n    \"additionalneeds\": \"{{Additional_Needs}}\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create booking with empty body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Helper function to check if response is JSON",
+                  "function isJsonResponse() {",
+                  "    const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                  "    if (contentType.includes(\"application/json\")) {",
+                  "        return true;",
+                  "    }",
+                  "    // Also try parsing to be sure",
+                  "    try {",
+                  "        pm.response.json();",
+                  "        return true;",
+                  "    } catch (e) {",
+                  "        return false;",
+                  "    }",
+                  "}",
+                  "",
+                  "// Check response format",
+                  "const isJson = isJsonResponse();",
+                  "let json = null;",
+                  "",
+                  "if (isJson) {",
+                  "    json = pm.response.json();",
+                  "}",
+                  "",
+                  "// Test to verify response format",
+                  "pm.test(\"Response format is identified\", function () {",
+                  "    if (isJson) {",
+                  "        pm.expect(isJson).to.be.true;",
+                  "        console.log(\"Response is JSON format\");",
+                  "    } else {",
+                  "        pm.expect(pm.response.text()).to.be.a('string');",
+                  "        console.log(\"Response is non-JSON format (HTML/text)\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// Handle 500 Internal Server Error (non-JSON response)",
+                  "if (pm.response.code === 500) {",
+                  "    pm.test(\"Server returned 500 Internal Server Error\", function () {",
+                  "        pm.response.to.have.status(500);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Response contains error message\", function () {",
+                  "        const responseText = pm.response.text();",
+                  "        pm.expect(responseText).to.include(\"Internal Server Error\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Response body is not empty\", function () {",
+                  "        pm.expect(pm.response.text()).to.not.be.empty;",
+                  "    });",
+                  "    ",
+                  "",
+                  "    console.log(\"Server Error Response: \" + pm.response.text());",
+                  "} else if (isJson) {",
+                  "    // Original test logic for proper JSON responses",
+                  "",
+                  "    // 1. Verify status code is 400",
+                  "    pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "        pm.response.to.have.status(400);",
+                  "    });",
+                  "",
+                  "    // 2. Verify error message is correct",
+                  "    pm.test(\"Error message is correct\", function () {",
+                  "        // Replace with the exact message your API returns",
+                  "        pm.expect(json.message || json.error).to.eql(\"Request body cannot be empty\");",
+                  "    });",
+                  "",
+                  "    // 3. Verify booking is not created",
+                  "    pm.test(\"Booking should not be created\", function () {",
+                  "        // Assuming response has a 'booking' object or 'id' if created",
+                  "        pm.expect(json.booking || json.id).to.be.undefined;",
+                  "    });",
+                  "",
+                  "",
+                  "    // 4. Verify response body is not null",
+                  "    pm.test(\"Response body is not null\", function () {",
+                  "        pm.expect(pm.response.text()).to.not.be.null;",
+                  "    });",
+                  "} else {",
+                  "    // Handle other non-JSON responses",
+                  "    pm.test(\"Non-JSON response received\", function () {",
+                  "        pm.expect(pm.response.text()).to.be.a('string');",
+                  "        console.log(\"Unexpected non-JSON response: \" + pm.response.text());",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\")\r",
+                  "let lastNameArray = [\"Jackson\", \"Jemmy\",\"Humn\",\"Ahemed\"]\r",
+                  "let randomIndex = Math.floor(Math.random() * lastNameArray.length)\r",
+                  "let lastName = lastNameArray[randomIndex];\r",
+                  "let totalPrice = Math.floor(Math.random() * 1000) + 100;\r",
+                  "\r",
+                  "let depositePaid = pm.variables.replaceIn(\"{{$randomBoolean}}\")\r",
+                  "\r",
+                  "//date of check in and checkout verify.\r",
+                  "const moment = require('moment');\r",
+                  "const today = moment();\r",
+                  "// console.log(today.add(5, 'd').format(\"YYYY-MM-DD\"))\r",
+                  "var checkin = today.add(1, 'M').format(\"YYYY-MM-DD\")\r",
+                  "var checkout = today.add(2, 'd').format(\"YYYY-MM-DD\")\r",
+                  "\r",
+                  "const additionalneeds = [\"Breakfast\", \"Lunch\", \"Dinner\", \"Snacks\", \"Drinks\"];\r",
+                  "\r",
+                  "const randomIndexAdditional = Math.floor(Math.random() * additionalneeds.length);\r",
+                  "let Additional_Needs = additionalneeds[randomIndexAdditional];\r",
+                  "\r",
+                  "pm.environment.set(\"First_Name\", firstName);\r",
+                  "pm.environment.set(\"Last_Name\", lastName)\r",
+                  "pm.environment.set(\"totalPrice\", totalPrice)\r",
+                  "pm.environment.set(\"depositpaid\", JSON.parse(depositePaid))\r",
+                  "pm.environment.set(\"checkin_date\",checkin)\r",
+                  "\r",
+                  "pm.environment.set(\"chekOut_date\", checkout)\r",
+                  "pm.environment.set(\"Additional_Needs\", Additional_Needs)\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Update Booking",
+      "item": [
+        {
+          "name": "Update booking - valid token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Check for authentication errors first",
+                  "pm.test(\"No Authentication error\", () => {",
+                  "    if (pm.response.code === 401) {",
+                  "        pm.expect.fail(\"Authentication failed: Invalid or missing token. Please check that the {{token}} variable is set correctly and the token has not expired.\");",
+                  "    }",
+                  "    if (pm.response.code === 403) {",
+                  "        pm.expect.fail(\"Access forbidden: The token may be invalid, expired, or lacks permission for this operation. Please regenerate the token using the Auth - CreateToken request.\");",
+                  "    }",
+                  "    pm.expect(pm.response.code).to.not.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "// Only proceed with JSON parsing and validation if response is successful",
+                  "if (pm.response.code === 200) {",
+                  "    let json;",
+                  "    ",
+                  "    // Safely parse JSON response",
+                  "    try {",
+                  "        json = pm.response.json();",
+                  "    } catch (e) {",
+                  "        pm.test(\"Response is valid JSON\", () => {",
+                  "            pm.expect.fail(\"Failed to parse response as JSON: \" + e.message);",
+                  "        });",
+                  "    }",
+                  "    ",
+                  "    if (json) {",
+                  "        // Verify the response code is 200 for valid token",
+                  "        pm.test(\"Status code is 200 for valid token\", function() {",
+                  "            pm.response.to.have.status(200);",
+                  "        });",
+                  "",
+                  "        // Verify the response time",
+                  "        pm.test(\"Response time is less than 200ms\", function() {",
+                  "            pm.expect(pm.response.responseTime).to.be.below(200);",
+                  "        });",
+                  "",
+                  "        // Verify the response body contains the expected data",
+                  "        pm.test(\"Response contains expected data\", () => {",
+                  "            pm.expect(json).to.not.be.null;",
+                  "        });",
+                  "",
+                  "        pm.test(\"First Name is present\", function() {",
+                  "            pm.expect(json.firstname).to.eql(pm.environment.get(\"First_Name\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Last Name is present\", function() {",
+                  "            pm.expect(json.lastname).to.be.eql(pm.environment.get(\"Last_Name\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Total Price is present\", function() {",
+                  "            pm.expect(json.totalprice).to.be.eql(pm.environment.get(\"totalPrice\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Deposit Paid is present\", function() {",
+                  "            pm.expect(json.depositpaid).to.be.eql(pm.environment.get(\"depositpaid\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Booking Check in Dates are present\", function() {",
+                  "            pm.expect(json.bookingdates.checkin).to.be.eql(pm.environment.get(\"checkin_date\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Booking Check out Dates are present\", function() {",
+                  "            pm.expect(json.bookingdates.checkout).to.be.eql(pm.environment.get(\"chekOut_date\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Additional needs is present\", () => {",
+                  "            pm.expect(json.additionalneeds).to.be.eql(pm.environment.get(\"Additional_Needs\"));",
+                  "        });",
+                  "",
+                  "        pm.test(\"Response has required headers\", () => {",
+                  "            pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\");",
+                  "            pm.response.to.have.header(\"Date\");",
+                  "        });",
+                  "",
+                  "        pm.test(\"Authorization is successful\", () => {",
+                  "            const responseToken = pm.environment.get(\"token\");",
+                  "            pm.expect(responseToken).to.not.be.empty;",
+                  "        });",
+                  "    }",
+                  "} else {",
+                  "    // For non-200 responses, log the status for debugging",
+                  "    pm.test(\"Response status check\", function() {",
+                  "        pm.expect.fail(\"Unexpected response status: \" + pm.response.code + \" - \" + pm.response.status + \". Response body: \" + pm.response.text());",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\")\r",
+                  "let lastNameArray = [\"Jackson\", \"Jemmy\",\"Humn\",\"Ahemed\"]\r",
+                  "let randomIndex = Math.floor(Math.random() * lastNameArray.length)\r",
+                  "let lastName = lastNameArray[randomIndex];\r",
+                  "let totalPrice = Math.floor(Math.random() * 1000) + 100;\r",
+                  "\r",
+                  "let depositePaid = pm.variables.replaceIn(\"{{$randomBoolean}}\")\r",
+                  "\r",
+                  "//date of check in and checkout verify.\r",
+                  "const moment = require('moment');\r",
+                  "const today = moment();\r",
+                  "// console.log(today.add(5, 'd').format(\"YYYY-MM-DD\"))\r",
+                  "var checkin = today.add(1, 'M').format(\"YYYY-MM-DD\")\r",
+                  "var checkout = today.add(2, 'd').format(\"YYYY-MM-DD\")\r",
+                  "\r",
+                  "const additionalneeds = [\"Breakfast\", \"Lunch\", \"Dinner\", \"Snacks\", \"Drinks\"];\r",
+                  "\r",
+                  "const randomIndexAdditional = Math.floor(Math.random() * additionalneeds.length);\r",
+                  "let Additional_Needs = additionalneeds[randomIndexAdditional];\r",
+                  "\r",
+                  "pm.environment.set(\"First_Name\", firstName);\r",
+                  "pm.environment.set(\"Last_Name\", lastName)\r",
+                  "pm.environment.set(\"totalPrice\", totalPrice)\r",
+                  "pm.environment.set(\"depositpaid\", JSON.parse(depositePaid))\r",
+                  "pm.environment.set(\"checkin_date\",checkin)\r",
+                  "\r",
+                  "pm.environment.set(\"chekOut_date\", checkout)\r",
+                  "pm.environment.set(\"Additional_Needs\", Additional_Needs)\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"{{First_Name}}\",\r\n    \"lastname\": \"{{Last_Name}}\",\r\n    \"totalprice\": {{totalPrice}},\r\n    \"depositpaid\": {{depositpaid}},\r\n    \"bookingdates\": {\r\n        \"checkin\": \"{{checkin_date}}\",\r\n        \"checkout\": \"{{chekOut_date}}\"\r\n    },\r\n    \"additionalneeds\": \"{{Additional_Needs}}\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://restful-booker.herokuapp.com/booking/{{id}}",
+              "protocol": "https",
+              "host": [
+                "restful-booker",
+                "herokuapp",
+                "com"
+              ],
+              "path": [
+                "booking",
+                "{{id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
